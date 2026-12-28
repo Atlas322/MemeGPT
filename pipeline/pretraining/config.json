@@ -1,0 +1,153 @@
+{
+  "seed": 42,
+  "active_profile": "production",
+  "min_free_disk_gb": 3.0,
+  "network": {
+    "timeout_s": 60,
+    "min_interval_s": 0.5,
+    "retries": 6
+  },
+  "sources": {
+    "wikipedia_mn": {
+      "adapter": "hf_parquet_full",
+      "repo": "wikimedia/wikipedia",
+      "files": [
+        "20231101.mn/train-00000-of-00001.parquet"
+      ],
+      "license": "CC-BY-SA-3.0 AND GFDL",
+      "license_scope": "content (Wikipedia article text; attribution via source_url)",
+      "content_type": "encyclopedia_article",
+      "source_priority": 3
+    },
+    "fineweb2_khk": {
+      "adapter": "hf_parquet_rowgroups",
+      "repo": "HuggingFaceFW/fineweb-2",
+      "files": [
+        "data/khk_Cyrl/train/000_00000.parquet"
+      ],
+      "license": "ODC-By-1.0",
+      "license_scope": "dataset compilation; page content remains subject to original copyright and the Common Crawl Terms of Use",
+      "content_type": "web_page",
+      "source_priority": 2
+    },
+    "commonvoice_mn": {
+      "adapter": "github_text_lines",
+      "repo": "common-voice/common-voice",
+      "path": "server/data/mn/sentence-collector.txt",
+      "commit": "72611a78cb718dbce38b9ac12477c8eb959db483",
+      "sha256": "2dcccb59f623875622961479aabf36c4d40d34c597f5e9dd4b3ec323fc3d6276",
+      "license_path": "server/data/LICENSE",
+      "license": "CC0-1.0",
+      "license_scope": "content (Common Voice sentence corpus, server/data/LICENSE)",
+      "content_type": "sentence",
+      "source_priority": 1,
+      "cleaning_overrides": {
+        "min_chars": 8,
+        "min_words": 2
+      },
+      "language_overrides": {
+        "min_mn_function_word_ratio": 0.0,
+        "min_mn_function_word_ratio_formal": 0.0,
+        "fasttext_min_mn_prob": 0.3
+      }
+    }
+  },
+  "profiles": {
+    "pilot": {
+      "wikipedia_mn": {
+        "max_docs": 350
+      },
+      "fineweb2_khk": {
+        "row_groups": 1
+      },
+      "commonvoice_mn": {}
+    },
+    "production": {
+      "wikipedia_mn": {
+        "max_docs": 4800
+      },
+      "fineweb2_khk": {
+        "row_groups": 9
+      },
+      "commonvoice_mn": {}
+    }
+  },
+  "excluded_url_hosts": [
+    "facebook.com",
+    "fb.com",
+    "fb.me",
+    "messenger.com"
+  ],
+  "cleaning": {
+    "min_chars": 200,
+    "min_words": 40,
+    "max_chars": 200000,
+    "min_avg_word_len": 2.5,
+    "max_avg_word_len": 14.0,
+    "max_symbol_ratio": 0.25,
+    "max_digit_ratio": 0.3,
+    "max_duplicate_line_fraction": 0.3,
+    "max_duplicate_line_char_fraction": 0.25,
+    "max_replacement_char_ratio": 0.001,
+    "max_mojibake_hits": 3,
+    "min_unique_word_ratio": 0.2,
+    "max_top_word_fraction": 0.12,
+    "boilerplate_line_min_chars": 20,
+    "boilerplate_line_min_docs": 6,
+    "max_char_run": 6,
+    "code_symbol_ratio": 0.06,
+    "code_line_fraction": 0.3,
+    "pii_quarantine_hits": 6,
+    "spam_keyword_hits": 3,
+    "max_url_char_fraction": 0.15,
+    "max_url_count": 10
+  },
+  "language": {
+    "hard_min_cyrillic_letter_ratio": 0.3,
+    "min_cyrillic_letter_ratio": 0.6,
+    "min_mn_function_word_ratio": 0.04,
+    "min_mn_function_word_ratio_formal": 0.015,
+    "max_ru_function_word_ratio": 0.1,
+    "max_ru_function_word_ratio_for_script_override": 0.03,
+    "min_mn_specific_letter_ratio": 0.01,
+    "fasttext_min_mn_prob": 0.5,
+    "fasttext_strong_mn_prob": 0.9,
+    "max_paragraph_foreign_fraction": 0.4,
+    "strong_mn_function_word_ratio": 0.1,
+    "min_mn_suffix_ratio": 0.25
+  },
+  "dedup": {
+    "shingle_words": 5,
+    "num_perm": 128,
+    "bands": 32,
+    "rows": 4,
+    "duplicate_threshold": 0.8,
+    "group_threshold": 0.5,
+    "max_bucket_compare": 25,
+    "min_words_for_minhash": 30
+  },
+  "leakage": {
+    "min_caption_chars": 30,
+    "min_caption_words": 6,
+    "report_min_caption_chars": 20,
+    "report_min_caption_words": 4,
+    "note": "4-5 word matches are common Mongolian phrases ('юу хийгээд байгаа юм бэ'); they are reported, not removed."
+  },
+  "split": {
+    "ratios_by_profile": {
+      "pilot": {
+        "train": 0.9,
+        "val": 0.05,
+        "test": 0.05
+      },
+      "production": {
+        "train": 0.98,
+        "val": 0.01,
+        "test": 0.01
+      }
+    },
+    "min_val_docs": 50,
+    "min_test_docs": 50
+  },
+  "rejected_sources_note": "hplt2_khk removed 2026-12-25: systematic Latin-homoglyph corruption in 5/5 sampled shards (see reports/source_research.md)."
+}
